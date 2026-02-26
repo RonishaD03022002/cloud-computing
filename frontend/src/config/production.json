@@ -1,6 +1,9 @@
 {
-    "BACKEND_END_POINT": "http://192.168.137.178",
-    "BACKEND_PORT": "30070",
+    "BACKEND_END_POINT": "http://server.local",
+    "SECURE_BACKEND_END_POINT":"https://server.local",
+    "MODEL_END_POINT": "http://model.local",
+    "SECURE_MODEL_END_POINT": "https://model.local",
+    "BACKEND_PORT": "",
     "FEATURE_FLAG": false,
     "WEB_NAME": "Edge Computing Dashboard"
 }

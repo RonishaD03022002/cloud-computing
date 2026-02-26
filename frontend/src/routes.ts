@@ -7,6 +7,8 @@ export const routes = [
         path: "/database",
         name: "Database",
     },
-    // Don't include NotFound here
+    {
+        path: "http://grafana.local/d/nodes_list/cloud-computing",
+        name: "Monitoring Dashboard",
+    },
 ];
-  

@@ -13,10 +13,10 @@ spec:
       labels:
         app: frontend
     spec:
-      nodeName: worker-node-4-080c5200
+      nodeName: worker-node-4
       containers:
       - name: frontend
-        image: kamalbhaiii/cloud-computing-frontend:20250610-dd31599
+        image: kamalbhaiii/cloud-computing-frontend:20250706-a9fbeb2
         imagePullPolicy: Always
         ports:
         - containerPort: 80
@@ -33,5 +33,4 @@ spec:
   - protocol: TCP
     port: 80
     targetPort: 80
-    nodePort: 30000
-  type: NodePort
+  type: ClusterIP

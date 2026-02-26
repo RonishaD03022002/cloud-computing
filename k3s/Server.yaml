@@ -16,7 +16,7 @@ spec:
       nodeName: worker-node-3
       containers:
       - name: server
-        image: kamalbhaiii/cloud-computing-server:20250610-78e6cbe
+        image: kamalbhaiii/cloud-computing-server:20250706-98250e6
         ports:
         - containerPort: 5000
 ---
@@ -32,5 +32,4 @@ spec:
   - protocol: TCP
     port: 5000
     targetPort: 5000
-    nodePort: 30070
-  type: NodePort
+  type: ClusterIP

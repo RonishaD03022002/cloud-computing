@@ -9,7 +9,7 @@ const imageController = require('../controllers/imageController');
 router.post(
     '/',
     upload.single('image'),
-    body('category').isIn(['dog', 'cat']),
+    body('category').isIn(['Dog', 'Cat', 'Bird', 'Person']),
     imageController.uploadImage
 );
 
@@ -18,13 +18,13 @@ router.get('/', imageController.getImages);
 router.put(
     '/:name',
     param('name').notEmpty(),
-    body('category').optional().isIn(['dog', 'cat']),
+    body('category').optional().isIn(['Dog', 'Cat', 'Bird', 'Person']),
     imageController.updateImage
 );
 
 router.delete(
-    '/:name',
-    param('name').notEmpty(),
+    '/',
+    body('names').isArray().notEmpty(),
     imageController.deleteImage
 );
 

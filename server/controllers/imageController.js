@@ -20,13 +20,13 @@ async function uploadImage(req, res) {
     }
 
     try {
-        const uniqueName = `${uuidv4()}_${file.originalname}`;
-        const url = await minioService.uploadImage(file.buffer, uniqueName, file.mimetype);
         const timestamp = dayjs().toISOString();
+        const uniqueName = `${category}_${timestamp}`;
+        const url = await minioService.uploadImage(file.buffer, uniqueName, file.mimetype);
 
         const record = await imageModel.createImageRecord({
-            name: [uniqueName],
-            category: [category],
+            name: uniqueName,
+            category: category,
             url,
             timestamp
         });
@@ -43,7 +43,15 @@ async function uploadImage(req, res) {
 async function getImages(req, res) {
     try {
         const images = await imageModel.getAllImages();
-        res.status(200).json(success(images));
+
+        const proxiedImages = images.map((img) => {
+            return {
+                ...img,
+                url: `${req.protocol}://server.local/api/minio?url=${encodeURIComponent(img.url)}`
+            };
+        });
+
+        res.status(200).json(success(proxiedImages));
     } catch (err) {
         res.status(500).json(error('Failed to fetch images'));
     }
@@ -55,29 +63,52 @@ async function updateImage(req, res) {
 
     try {
         const existing = await imageModel.getImageByName(name);
-        if (!existing) return res.status(404).json(error('Image not found', 404));
+        if (!existing) {
+            return res.status(404).json(error('Image not found', 404));
+        }
 
         const updated = await imageModel.updateImageByName(name, { category });
+        const imageBuffer = await minioService.getImageBuffer(name);
+        sendImageNotificationToTelegram(imageBuffer, `Updated category: ${category}`);
+
         res.status(200).json(success(updated, 'Image metadata updated'));
     } catch (err) {
+        console.error(err);
         res.status(500).json(error('Failed to update image metadata'));
     }
 }
 
 async function deleteImage(req, res) {
-    const { name } = req.params;
+    const { names } = req.body;
 
-    try {
-        const existing = await imageModel.getImageByName([name]);
-        if (!existing) return res.status(404).json(error('Image not found', 404));
-
-        await minioService.deleteImage(name);
-        await imageModel.deleteImageByName([name]);
-
-        res.status(200).json(success(null, 'Image deleted successfully'));
-    } catch (err) {
-        res.status(500).json(error('Failed to delete image'));
+    if (!Array.isArray(names) || names.length === 0) {
+        return res.status(400).json(error('Image name(s) must be a non-empty array', 400));
     }
+
+    const results = {
+        deleted: [],
+        notFound: [],
+        failed: [],
+    };
+
+    for (const name of names) {
+        try {
+            const existing = await imageModel.getImageByName(name);
+            if (!existing) {
+                results.notFound.push(name);
+                continue;
+            }
+
+            await minioService.deleteImage(name);
+            await imageModel.deleteImageByName(name);
+            results.deleted.push(name);
+        } catch (err) {
+            results.failed.push({ name, error: err.message || 'Unknown error' });
+        }
+    }
+
+    const status = results.failed.length > 0 ? 207 : 200;
+    return res.status(status).json(success(results, 'Image deletion processed'));
 }
 
 module.exports = {
